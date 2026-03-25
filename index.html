@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.css" />
+    <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+    <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
+    <style>
+        #container {
+            display: flex;
+            flex-direction: column;
+            width: 50%;
+            margin: auto;
+        }
+
+        @media screen and (max-width: 412px) {
+
+            body {
+                font-size: 30px;
+            }
+
+            #container {
+                display: flex;
+                flex-direction: column;
+                width: 95%;
+                margin: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="container">
+        <div id="get">
+            <p>Press the button below to get a Chuck Norris Joke</p>
+            <button id="btn">Chuck Joke</button>
+        </div>
+        <div id="joke">
+            <p id="chuckjoke"></p>
+            <img src="cn.png">
+        </div>
+        <div id="reload">
+            <button id="rel">Reload</button>
+        </div>
+    </div>
+    <script>
+        window.addEventListener("load", start);
+
+        function start(evt) {
+            let btn = document.querySelector("#btn");
+            btn.addEventListener('click', getJoke);
+            document.querySelector('img').style.display = "none";
+            document.querySelector('#rel').style.display = "none";
+            let btn2 = document.querySelector("#rel");
+            btn2.addEventListener('click', reload);
+        }
+
+        function getJoke(ev) {
+
+            var ajaxRequest = new XMLHttpRequest();
+            ajaxRequest.onreadystatechange = function () {
+                if (ajaxRequest.readyState == 4) {
+                    if (ajaxRequest.status == 200) {
+                        let text = ajaxRequest.responseText;
+                        console.log(text);
+                        let obj = JSON.parse(text);
+                        console.log(obj);
+                        displayIt(obj);
+                    }
+                    else {
+                        console.log("Status error: " + ajaxRequest.status);
+                    }
+                }
+                else {
+                    console.log("Ignored readyState: " + ajaxRequest.readyState);
+                }
+            };
+
+            ajaxRequest.open('GET', 'https://api.chucknorris.io/jokes/random?category=sport');
+            ajaxRequest.send();
+        }
+
+        function displayIt(respObj) {
+    let name = prompt("Enter your name:");
+    
+    if (!name) {
+        name = "Chuck Norris";
+    }
+
+    let jokeText = respObj.value;
+
+    if (jokeText.includes("Chuck Norris")) {
+        jokeText = jokeText.replace("Chuck Norris", name);
+    }
+
+    document.querySelector("#chuckjoke").textContent = jokeText;
+
+    document.querySelector('img').style.display = "block";
+    document.querySelector('img').style.margin = "auto";
+    document.querySelector('#rel').style.display = "block";
+}
+
+        function reload(evt) {
+            document.querySelector('#rel').style.display = 'none';
+            document.querySelector('img').style.margin = "auto";
+            document.querySelector('#rel').style.display = "block";
+        }
+    </script>
+</body>
+
+</html>
